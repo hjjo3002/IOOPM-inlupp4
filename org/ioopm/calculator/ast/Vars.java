@@ -1,0 +1,29 @@
+package org.ioopm.calculator.ast;
+
+public class Vars extends Command{
+    private static final Vars theInstance = new Vars();
+    private Vars() {}
+
+    public static Vars instance() {
+        return theInstance;
+    }
+
+    @Override 
+    public boolean isVars(){
+        return true;
+    }
+
+    public String getName(){
+        return "Vars";
+    }
+
+    public boolean equals(Object other){
+        if(other instanceof Vars){
+            return true;
+        }
+        return false;
+    }
+
+    
+    
+}
