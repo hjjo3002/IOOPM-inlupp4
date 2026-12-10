@@ -1,0 +1,15 @@
+1+1
+2+x
+4=y
+3+3*y
+(3+3)*y
+x+y=z
+Sin (pi/2)
+Cos (pi)
+Vars
+Clear
+Vars
+1/0
+10/(2+3)
+a/b/c
+Quit

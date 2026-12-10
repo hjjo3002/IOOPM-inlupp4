@@ -1,0 +1,16 @@
+Welcome to our Calculator!
+2.0
+2.0 + x
+4.0
+15.0
+24.0
+x + 4.0
+1.0
+-1.0
+{y=4.0, z=x + 4.0}
+{}
+{}
+java.lang.RuntimeException: Division with 0
+try again
+2.0
+a / b / c

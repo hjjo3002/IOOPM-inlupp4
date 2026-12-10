@@ -2,6 +2,7 @@ package org.ioopm.calculator.Calculator;
 
 import org.ioopm.calculator.ast.*;
 import org.ioopm.calculator.parser.*;
+import java.util.Scanner;
 
 
 public class Calculator {
@@ -11,12 +12,14 @@ public class Calculator {
         final Constants constants = new Constants();
         final CalculatorParser parser = new CalculatorParser();
         Boolean loop = true;
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Welcome to our Calculator!");
 
         
         while (loop) {
             /// Event loop code here!
             
-            String input = System.console().readLine();
+            String input = scanner.nextLine();
             try {
                 SymbolicExpression expression = parser.parse(input, environment);
                 //System.out.println(expression instanceof Command);
@@ -42,6 +45,8 @@ public class Calculator {
                 System.out.println(e);
                 System.out.println("try again");
             }
+
         }
+        scanner.close();
     }
 }

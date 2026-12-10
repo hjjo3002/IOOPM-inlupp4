@@ -25,7 +25,7 @@ public class AstTests{
     SymbolicExpression sb5copy = new Sin(new Constant(5));
     SymbolicExpression sb5falsecopy = new Sin(new Constant(6));
 
-    SymbolicExpression sb6 = new Cos(new Constant(1));
+    SymbolicExpression sb6 = new Cos(new Constant(Math.PI));
     SymbolicExpression sb7 = new Exp(new Variable("x"));
     SymbolicExpression sb8 = new Log(new Constant(1));
     SymbolicExpression sb9 = new Negation(new Constant(1));
@@ -100,15 +100,15 @@ public class AstTests{
 
     @Test 
     void getNameSin(){
-        assertEquals("sin", sb5.getName());
+        assertEquals("Sin", sb5.getName());
     }
     @Test 
     void getNameCos(){
-        assertEquals("cos", sb6.getName());
+        assertEquals("Cos", sb6.getName());
     }
     @Test 
     void getNameExp(){
-        assertEquals("^", sb7.getName());
+        assertEquals("Exp", sb7.getName());
     }
     @Test 
     void getNameLog(){
@@ -230,8 +230,34 @@ public class AstTests{
         assertFalse(sb10.equals(sb10falsecopy));
     }
 
+    @Test
+    void equalsConstant() {
+        assertEquals(new Constant(5), new Constant(5));
+        assertNotEquals(new Constant(5), new Constant(6));
+    }
+
+    @Test
+    void equalsDifferentTypes() {
+        assertNotEquals(sb1, sb2);
+        assertNotEquals(sb1, sb4);
+
+        assertNotEquals(new Sin(new Constant(5)),new Cos(new Constant(5)));
+
+        assertNotEquals(new Constant(5), new Variable("x"));
+        assertNotEquals(sb1, null);
+        assertNotEquals(sb1, "hej");
+    }
+
+    @Test
+    void equalsBinaryOrder() {
+        SymbolicExpression A = new Subtraction(new Constant(5), new Constant(37));
+        SymbolicExpression B = new Subtraction(new Constant(37), new Constant(5));
+
+        assertNotEquals(A,B);
+    }
+
     //toString
-    
+        
     @Test
     void binaryToString() {
         assertEquals("5.0 + 37.0", sb1.toString());
@@ -242,9 +268,9 @@ public class AstTests{
 
     @Test
     void unaryToString() {
-        assertEquals("sin 5.0", sb5.toString());
-        assertEquals("cos 1.0", sb6.toString());
-        assertEquals("^ x", sb7.toString());
+        assertEquals("Sin 5.0", sb5.toString());
+        assertEquals("Cos 3.141592653589793", sb6.toString());
+        assertEquals("Exp x", sb7.toString());
         assertEquals("Log 1.0", sb8.toString());
         assertEquals("- 1.0", sb9.toString());
     }
@@ -258,7 +284,7 @@ public class AstTests{
     @Test
     void testParenthesesToString() {
         assertEquals("(5.0 + 37.0) * 2.0", new Multiplication(sb1, new Constant(2)).toString());
-        assertEquals("sin (5.0 + 37.0)", new Sin(sb1).toString());
+        assertEquals("Sin (5.0 + 37.0)", new Sin(sb1).toString());
         assertEquals("5.0 + 5.0 * 37.0", new Addition(new Constant(5), sb4).toString());
     }
 
@@ -270,12 +296,45 @@ public class AstTests{
         assertEquals(new Constant(-32), sb2.eval(env));
         assertEquals(new Division(new Variable("x"), new Constant(37)), sb3.eval(env));
         assertEquals(new Constant(185.0), sb4.eval(env));
+        assertEquals(new Constant(5),new Division(new Constant(10), new Constant(2)).eval(env));
+
     }
 
     @Test 
     void evalUnary(){
         assertEquals(new Constant(-1), sb9.eval(env));
         assertEquals(new Constant(0), sb8.eval(env));
+        assertEquals(new Constant(-1), sb6.eval(env));
 
+        assertEquals(1.0,new Sin(new Constant(Math.PI / 2)).eval(env).getValue());
+        assertEquals(Math.E,new Exp(new Constant(1)).eval(env).getValue());
+        assertEquals(-1.0,new Cos(new Constant(Math.PI)).eval(env).getValue());
     }
+
+    @Test 
+    void evalVarible(){
+        SymbolicExpression A = new Assignment(new Constant(1), new Variable("z"));
+        SymbolicExpression B = new Assignment(new Multiplication(new Constant(2), sb3), new Variable("z"));
+        assertEquals("1.0", A.eval(env).toString());
+        assertEquals("2.0 * (x / 37.0)", B.eval(env).toString());
+
+        assertEquals(new Sin(new Variable("x")), new Sin(new Variable("x").eval(env)));
+    }
+    @Test
+    void evalAssignment() {
+        sb14.eval(env);
+        assertEquals(new Constant(4), env.get(new Variable("z")));
+        assertEquals(new Constant(4), new Variable("z").eval(env));
+    }
+    @Test
+void testSubtractionParentheses() {
+    SymbolicExpression A = new Subtraction(new Constant(10),new Subtraction(new Constant(5), new Constant(2)));
+    assertEquals("10.0 - (5.0 - 2.0)", A.toString());
+}
+
+@Test
+void testDivisionParentheses() {
+    SymbolicExpression A = new Division(new Constant(10),new Division(new Constant(5), new Constant(2)));
+    assertEquals("10.0 / (5.0 / 2.0)", A.toString());
+}
 }
