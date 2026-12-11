@@ -15,6 +15,10 @@ public class Assignment extends Binary{
     public int getPriority(){
         return 10;
     }
+    @Override
+    public SymbolicExpression accept(Visitor v) {
+        return v.visit(this);
+    }   
 
     @Override 
     public SymbolicExpression eval(Environment enviroment){

@@ -47,4 +47,7 @@ public abstract class SymbolicExpression{
     public boolean isClear(){
         return false;
     }
+
+    public abstract SymbolicExpression accept(Visitor v);
+
 } 

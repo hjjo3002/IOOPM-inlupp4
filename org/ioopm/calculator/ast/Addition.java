@@ -27,5 +27,10 @@ public class Addition extends Binary{
         }
         return new Addition(lhs, rhs);
     }
-    
+
+    @Override
+    public SymbolicExpression accept(Visitor v) {
+        return v.visit(this);
+    }
+        
 }

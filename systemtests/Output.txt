@@ -7,9 +7,9 @@ Welcome to our Calculator!
 x + 4.0
 1.0
 -1.0
-{y=4.0, z=x + 4.0}
-{}
-{}
+Variables: y = 4.0, z = x + 4.0, 
+Variables: 
+Variables: 
 java.lang.RuntimeException: Division with 0
 try again
 2.0

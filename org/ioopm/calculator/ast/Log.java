@@ -22,4 +22,9 @@ public class Log extends Unary{
             return new Log(lhs);
         }
     }
+
+    @Override
+    public SymbolicExpression accept(Visitor v) {
+        return v.visit(this);
+    }
 }

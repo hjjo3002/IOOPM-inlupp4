@@ -39,5 +39,10 @@ public class Constant extends Atom{
         return this;
     }
 
+    @Override
+    public SymbolicExpression accept(Visitor v) {
+        return v.visit(this);
+    }
+
 
 }

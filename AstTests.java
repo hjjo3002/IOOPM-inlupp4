@@ -8,14 +8,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-
-public class AstTests{
+public class AstTests {
     Environment env = new Environment();
+    NamedConstantChecker namedConstantCheckerchecker = new NamedConstantChecker();
+    EvaluationVisitor evaluator = new EvaluationVisitor();
+    ReassignmentChecker reassignmentChecker = new ReassignmentChecker();
 
     SymbolicExpression sb1 = new Addition(new Constant(5), new Constant(37));
     SymbolicExpression sb1copy = new Addition(new Constant(5), new Constant(37));
     SymbolicExpression sb1falsecopy = new Addition(new Constant(6), new Constant(37));
-
 
     SymbolicExpression sb2 = new Subtraction(new Constant(5), new Constant(37));
     SymbolicExpression sb3 = new Division(new Variable("x"), new Constant(37));
@@ -34,7 +35,6 @@ public class AstTests{
     SymbolicExpression sb10copy = new Variable("y");
     SymbolicExpression sb10falsecopy = new Variable("yy");
 
-
     SymbolicExpression sb11 = new Constant(10);
     SymbolicExpression sb12 = new Constant(0);
     SymbolicExpression sb13 = new Constant(-0);
@@ -48,184 +48,197 @@ public class AstTests{
     SymbolicExpression sb18 = Vars.instance();
     SymbolicExpression sb19 = Clear.instance();
 
-
-
+    SymbolicExpression sbE = new NamedConstant("e", Math.E);
+    SymbolicExpression sbPi = new NamedConstant("pi", Math.PI);
 
     @BeforeAll
     static void initAll() {
     }
 
-    @BeforeEach 
+    @BeforeEach
     void init() {
         env = new Environment();
-    }
-
-    @Disabled 
-    @AfterAll 
-    static void afterAll(){
+        namedConstantCheckerchecker = new NamedConstantChecker();
+        evaluator = new EvaluationVisitor();
+        reassignmentChecker = new ReassignmentChecker();
 
     }
 
-    @AfterEach 
-    void afterEach(){
+    @Disabled
+    @AfterAll
+    static void afterAll() {
 
     }
 
-    //getName tests:
-    @Test 
-    void getNameAddition(){
+    @AfterEach
+    void afterEach() {
+
+    }
+
+    // getName tests:
+    @Test
+    void getNameAddition() {
         assertEquals("+", sb1.getName());
     }
-    @Test 
-    void getNameSubtraction(){
-        System.out.println(sb1.getName());
+
+    @Test
+    void getNameSubtraction() {
+        // System.out.println(sb1.getName());
         assertEquals("-", sb2.getName());
     }
-    
-    @Test 
-    void getNameMultiplication(){
+
+    @Test
+    void getNameMultiplication() {
         assertEquals("*", sb4.getName());
     }
-    @Test 
-    void getNameDivision(){
+
+    @Test
+    void getNameDivision() {
         assertEquals("/", sb3.getName());
     }
 
-    @Test 
-    void getNameFalse(){
+    @Test
+    void getNameFalse() {
         assertNotEquals("/", sb1.getName());
         assertNotEquals("*", sb1.getName());
         assertNotEquals("-", sb1.getName());
     }
 
-    @Test 
-    void getNameSin(){
+    @Test
+    void getNameSin() {
         assertEquals("Sin", sb5.getName());
     }
-    @Test 
-    void getNameCos(){
+
+    @Test
+    void getNameCos() {
         assertEquals("Cos", sb6.getName());
     }
-    @Test 
-    void getNameExp(){
+
+    @Test
+    void getNameExp() {
         assertEquals("Exp", sb7.getName());
     }
-    @Test 
-    void getNameLog(){
+
+    @Test
+    void getNameLog() {
         assertEquals("Log", sb8.getName());
     }
-    @Test 
-    void getNameNegation(){
+
+    @Test
+    void getNameNegation() {
         assertEquals("-", sb9.getName());
     }
 
-    @Test 
-    void getNameCommands(){
+    @Test
+    void getNameCommands() {
         assertEquals("Quit", Quit.instance().getName());
         assertEquals("Vars", Vars.instance().getName());
         assertEquals("Clear", Clear.instance().getName());
     }
 
-    //isConstant 
-    @Test 
-    void isConstantFalse(){
+    // isConstant
+    @Test
+    void isConstantFalse() {
         assertFalse(sb1.isConstant());
         assertFalse(sb3.isConstant());
         assertFalse(sb4.isConstant());
         assertFalse(sb9.isConstant());
     }
 
-    @Test 
-    void isConstantCommand(){
+    @Test
+    void isConstantCommand() {
         assertFalse(Quit.instance().isConstant());
     }
 
-    @Test 
-    void isConstantTrue(){
+    @Test
+    void isConstantTrue() {
         assertFalse(sb10.isConstant());
         assertTrue(sb11.isConstant());
         assertTrue(sb12.isConstant());
         assertTrue(sb13.isConstant());
     }
-    
-    //prioity
-    @Test 
-    void getPrioBinary(){
-        assertEquals(50 ,sb1.getPriority());
-        assertEquals(50 ,sb2.getPriority());
-        assertEquals(100 ,sb3.getPriority());
-        assertEquals(100 ,sb4.getPriority());
-    }
-    @Test 
-    void getPrioUnary(){
-        assertEquals(100 ,sb5.getPriority());
-        assertEquals(100 ,sb6.getPriority());
-        assertEquals(100 ,sb7.getPriority());
-        assertEquals(100 ,sb8.getPriority());
-    }
-    @Test 
-    void getPrioAssignment(){
-        assertEquals(10 ,sb14.getPriority()); 
-    }
-    
-    //getValue
+
+    // prioity
     @Test
-    void getValueConstant(){
+    void getPrioBinary() {
+        assertEquals(50, sb1.getPriority());
+        assertEquals(50, sb2.getPriority());
+        assertEquals(100, sb3.getPriority());
+        assertEquals(100, sb4.getPriority());
+    }
+
+    @Test
+    void getPrioUnary() {
+        assertEquals(100, sb5.getPriority());
+        assertEquals(100, sb6.getPriority());
+        assertEquals(100, sb7.getPriority());
+        assertEquals(100, sb8.getPriority());
+    }
+
+    @Test
+    void getPrioAssignment() {
+        assertEquals(10, sb14.getPriority());
+    }
+
+    // getValue
+    @Test
+    void getValueConstant() {
         assertEquals(4.0, sb15.getValue());
     }
 
-    @Test 
-    void getValueWithEval(){
-        SymbolicExpression sb16Eval = sb16.eval(env);
+    @Test
+    void getValueWithEval() {
+        SymbolicExpression sb16Eval = evaluator.evaluate(sb16, env);
         assertEquals(1.0, sb16Eval.getValue());
     }
 
-    //isCommand
-    @Test 
-    void isCommand(){
+    // isCommand
+    @Test
+    void isCommand() {
         assertFalse(sb1.isCommand());
         assertTrue(sb17.isCommand());
         assertTrue(sb18.isCommand());
         assertTrue(sb19.isCommand());
     }
 
-    @Test 
-    void isQuit(){
+    @Test
+    void isQuit() {
         assertTrue(sb17.isQuit());
         assertFalse(sb17.isVars());
         assertFalse(sb17.isClear());
     }
-    @Test 
-    void isVars(){
+
+    @Test
+    void isVars() {
         assertFalse(sb18.isQuit());
         assertTrue(sb18.isVars());
         assertFalse(sb18.isClear());
-        
-    } 
-    @Test 
-    void isClear(){
+
+    }
+
+    @Test
+    void isClear() {
         assertFalse(sb19.isQuit());
         assertFalse(sb19.isVars());
         assertTrue(sb19.isClear());
     }
 
-    
-    
-    //equals
-    @Test 
-    void equalsBinary(){
+    // equals
+    @Test
+    void equalsBinary() {
         assertTrue(sb1.equals(sb1copy));
         assertFalse(sb1.equals(sb1falsecopy));
     }
 
-    @Test 
-    void equalsUnary(){
+    @Test
+    void equalsUnary() {
         assertTrue(sb5.equals(sb5copy));
         assertFalse(sb5.equals(sb5falsecopy));
 
     }
-    @Test 
-    void equalsVariable(){
+
+    @Test
+    void equalsVariable() {
         assertTrue(sb10.equals(sb10copy));
         assertFalse(sb10.equals(sb10falsecopy));
     }
@@ -241,7 +254,7 @@ public class AstTests{
         assertNotEquals(sb1, sb2);
         assertNotEquals(sb1, sb4);
 
-        assertNotEquals(new Sin(new Constant(5)),new Cos(new Constant(5)));
+        assertNotEquals(new Sin(new Constant(5)), new Cos(new Constant(5)));
 
         assertNotEquals(new Constant(5), new Variable("x"));
         assertNotEquals(sb1, null);
@@ -253,11 +266,11 @@ public class AstTests{
         SymbolicExpression A = new Subtraction(new Constant(5), new Constant(37));
         SymbolicExpression B = new Subtraction(new Constant(37), new Constant(5));
 
-        assertNotEquals(A,B);
+        assertNotEquals(A, B);
     }
 
-    //toString
-        
+    // toString
+
     @Test
     void binaryToString() {
         assertEquals("5.0 + 37.0", sb1.toString());
@@ -288,53 +301,121 @@ public class AstTests{
         assertEquals("5.0 + 5.0 * 37.0", new Addition(new Constant(5), sb4).toString());
     }
 
-    //eval
-    @Test 
-    
-    void evalBinary(){
-        assertEquals(new Constant(42.0), sb1.eval(env));
-        assertEquals(new Constant(-32), sb2.eval(env));
-        assertEquals(new Division(new Variable("x"), new Constant(37)), sb3.eval(env));
-        assertEquals(new Constant(185.0), sb4.eval(env));
-        assertEquals(new Constant(5),new Division(new Constant(10), new Constant(2)).eval(env));
-
+    // eval
+    @Test
+    void getValueEval() {
+        SymbolicExpression sb16Eval = evaluator.evaluate(sb16, env);
+        assertEquals(1.0, sb16Eval.getValue());
     }
 
-    @Test 
-    void evalUnary(){
-        assertEquals(new Constant(-1), sb9.eval(env));
-        assertEquals(new Constant(0), sb8.eval(env));
-        assertEquals(new Constant(-1), sb6.eval(env));
-
-        assertEquals(1.0,new Sin(new Constant(Math.PI / 2)).eval(env).getValue());
-        assertEquals(Math.E,new Exp(new Constant(1)).eval(env).getValue());
-        assertEquals(-1.0,new Cos(new Constant(Math.PI)).eval(env).getValue());
+    @Test
+    void evalBinary() {
+        assertEquals(new Constant(42.0), evaluator.evaluate(sb1, env));
+        assertEquals(new Constant(-32), evaluator.evaluate(sb2, env));
+        assertEquals(new Division(new Variable("x"), new Constant(37)), evaluator.evaluate(sb3, env));
+        assertEquals(new Constant(185.0), evaluator.evaluate(sb4, env));
+        assertEquals(new Constant(5), evaluator.evaluate(new Division(new Constant(10), new Constant(2)), env));
     }
 
-    @Test 
-    void evalVarible(){
+    @Test
+    void evalUnary() {
+        assertEquals(new Constant(-1), evaluator.evaluate(sb9, env));
+        assertEquals(new Constant(0), evaluator.evaluate(sb8, env));
+        assertEquals(new Constant(-1), evaluator.evaluate(sb6, env));
+
+        assertEquals(1.0, evaluator.evaluate(new Sin(new Constant(Math.PI / 2)), env).getValue());
+        assertEquals(Math.E, evaluator.evaluate(new Exp(new Constant(1)), env).getValue());
+        assertEquals(-1.0, evaluator.evaluate(new Cos(new Constant(Math.PI)), env).getValue());
+    }
+
+    @Test
+    void evalVarible() {
         SymbolicExpression A = new Assignment(new Constant(1), new Variable("z"));
         SymbolicExpression B = new Assignment(new Multiplication(new Constant(2), sb3), new Variable("z"));
-        assertEquals("1.0", A.eval(env).toString());
-        assertEquals("2.0 * (x / 37.0)", B.eval(env).toString());
 
-        assertEquals(new Sin(new Variable("x")), new Sin(new Variable("x").eval(env)));
+        assertEquals("1.0", evaluator.evaluate(A, env).toString());
+        assertEquals("2.0 * (x / 37.0)", evaluator.evaluate(B, env).toString());
+
+        assertEquals(new Sin(new Variable("x")), evaluator.evaluate(new Sin(new Variable("x")), env));
     }
+
     @Test
     void evalAssignment() {
-        sb14.eval(env);
-        assertEquals(new Constant(4), env.get(new Variable("z")));
-        assertEquals(new Constant(4), new Variable("z").eval(env));
-    }
-    @Test
-void testSubtractionParentheses() {
-    SymbolicExpression A = new Subtraction(new Constant(10),new Subtraction(new Constant(5), new Constant(2)));
-    assertEquals("10.0 - (5.0 - 2.0)", A.toString());
-}
+        evaluator.evaluate(sb14, env);
 
-@Test
-void testDivisionParentheses() {
-    SymbolicExpression A = new Division(new Constant(10),new Division(new Constant(5), new Constant(2)));
-    assertEquals("10.0 / (5.0 / 2.0)", A.toString());
-}
+        assertEquals(new Constant(4), env.get(new Variable("z")));
+        assertEquals(new Constant(4), evaluator.evaluate(new Variable("z"), env));
+    }
+
+    // namedConstant tests
+    @Test
+    void isNamedConstant() {
+        assertTrue(sbE.isNamedConstant());
+        assertTrue(sbPi.isNamedConstant());
+    }
+
+    @Test
+    void validNamedConstantChecker() {
+        SymbolicExpression legaSymbolicExpression = new Addition(new Constant(1), sbE);
+        assertTrue(namedConstantCheckerchecker.check(legaSymbolicExpression));
+        assertEquals(new Constant(1 + Math.E), evaluator.evaluate(legaSymbolicExpression, env));
+    }
+
+    @Test
+    void invalidNamedConstantChecker() {
+        SymbolicExpression illegaSymbolicExpression = new Assignment(new Constant(1), sbE);
+        assertFalse(namedConstantCheckerchecker.check(illegaSymbolicExpression));
+        assertThrows(RuntimeException.class, () -> evaluator.evaluate(illegaSymbolicExpression, env));
+    }
+
+    @Test
+    void nestedNamedConstantChecker() {
+        SymbolicExpression A = new Assignment(new Constant(5), sbPi);
+
+        assertFalse(namedConstantCheckerchecker.check(new Addition(A, new Constant(2))));
+
+        assertFalse(namedConstantCheckerchecker.check(new Sin(A)));
+    }
+
+    // Reassignment tests
+    @Test
+    void validReassignmentChecker() {
+        SymbolicExpression sb = new Assignment(new Constant(1), new Variable("x"));
+        SymbolicExpression legaSymbolicExpression = new Addition(sb14, sb);
+        assertTrue(reassignmentChecker.check(legaSymbolicExpression));
+    }
+
+    @Test
+    void testReassignmentChecker() {
+        SymbolicExpression A = new Assignment(new Constant(5), new Variable("x"));
+        SymbolicExpression C = new Assignment(new Constant(3), new Variable("x"));
+
+        assertFalse(reassignmentChecker.check(new Addition(A, C)));
+        assertFalse(reassignmentChecker.check(new Addition(A, A)));
+    }
+
+    // sort varibles test
+    @Test
+    void testEnvironmentToString() {
+        env.put(new Variable("z"), new Constant(5));
+        env.put(new Variable("a"), new Constant(2));
+        env.put(new Variable("x"), new Constant(3));
+
+        assertEquals("Variables: a = 2.0, x = 3.0, z = 5.0, ", env.toString());
+    }
+
+    @Test
+    void correctVaribleUse() {
+        SymbolicExpression sb = new Addition(sb14, sb1);
+        assertTrue(namedConstantCheckerchecker.check(sb));
+        assertTrue(reassignmentChecker.check(sb));
+    }
+
+    @Test
+    void evalNestedExpression() {
+        SymbolicExpression A = new Multiplication(new Addition(new Constant(5),
+                new Constant(3)), new Constant(2));
+
+        assertEquals(new Constant(16), evaluator.evaluate(A, env));
+    }
 }

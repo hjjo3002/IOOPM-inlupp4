@@ -37,11 +37,14 @@ public abstract class Binary extends SymbolicExpression {
         return this.toString().compareTo(other.toString())==0;
     }
 
-    protected SymbolicExpression getLhs(){
+    public SymbolicExpression getLhs(){
         return this.lhs;
     }
 
-    protected SymbolicExpression getRhs(){
+    public SymbolicExpression getRhs(){
         return this.rhs;
     }
+
+    
+    
 }

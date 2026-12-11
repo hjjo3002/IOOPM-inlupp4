@@ -21,4 +21,9 @@ public class Exp extends Unary{
             return new Exp(lhs);
         }
     }
+
+    @Override
+    public SymbolicExpression accept(Visitor v) {
+        return v.visit(this);
+    }
 }
