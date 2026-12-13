@@ -28,7 +28,6 @@ public abstract class SymbolicExpression{
         throw new RuntimeException("nothing to stringify");
     }
 
-    public abstract SymbolicExpression eval(Environment enviroment);
 
     public boolean isCommand(){
         return false;

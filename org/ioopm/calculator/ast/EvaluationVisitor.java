@@ -1,10 +1,10 @@
 package org.ioopm.calculator.ast;
 
 public class EvaluationVisitor implements Visitor {
-    private Environment env = null;
+    private EnvironmentStack env = null;
 
     public SymbolicExpression evaluate(SymbolicExpression topLevel, Environment env) {
-        this.env = env;
+        this.env = new EnvironmentStack(env);   
         return topLevel.accept(this);
     }
 
@@ -95,10 +95,10 @@ public class EvaluationVisitor implements Visitor {
             return resRym;
         }
 
-        if (env.containsKey(n)) {
-            SymbolicExpression value = env.get(n);
-            return value;
-        }
+            if (env.containsKey(n)) {
+                SymbolicExpression value = env.get(n);
+                return value;
+            }
         return n;
     }
 
@@ -165,5 +165,16 @@ public class EvaluationVisitor implements Visitor {
 
     public SymbolicExpression visit(Clear n) {
         throw new RuntimeException("Cant evaluate a command");
+    }
+
+    public SymbolicExpression visit(Scope n){
+        env.pushEnvironment();
+
+        try{
+            return n.getExpression().accept(this);
+        } finally {
+            env.popEnvironment();
+        }
+
     }
 }

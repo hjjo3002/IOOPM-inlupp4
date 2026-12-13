@@ -13,15 +13,7 @@ public class Log extends Unary{
         return "Log";
     }
 
-    @Override 
-    public SymbolicExpression eval(Environment enviroment) {
-        SymbolicExpression lhs = this.getLhs().eval(enviroment);
-        if (lhs.isConstant()) {
-            return new Constant(Math.log(lhs.getValue()));
-        } else {
-            return new Log(lhs);
-        }
-    }
+   
 
     @Override
     public SymbolicExpression accept(Visitor v) {

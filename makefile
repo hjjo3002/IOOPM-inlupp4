@@ -1,10 +1,10 @@
 JUNIT = lib/junit-platform-console-standalone-1.8.1.jar
 
 all: 
-	javac -d classes Test.java $$(find org -name "*.java")
+	javac -d classes $$(find org -name "*.java")
 
 test: all 
-	java -cp classes Test 
+	java -cp classes  
 
 clean: 
 	rm -rf classes

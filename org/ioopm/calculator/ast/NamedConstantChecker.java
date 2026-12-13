@@ -94,5 +94,10 @@ public class NamedConstantChecker implements Visitor {
         a.accept(this);
         return null; // We never read the result, so we can return whatever
     }
+    public SymbolicExpression visit(Scope a) {
+        //a.accept(this);
+        a.getExpression().accept(this);
+        return null; // We never read the result, so we can return whatever
+    }
 
 }

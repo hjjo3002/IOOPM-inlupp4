@@ -29,14 +29,15 @@ public class CalculatorParser {
     // unallowerdVars is used to check if variabel name that we
     // want to assign new meaning to is a valid name eg 3 = Quit
     // or 10 + x = L is not allowed
-    private final ArrayList < String > unallowedVars = new ArrayList < String > (Arrays.asList("Quit",
-        "Vars",
-        "Clear"));
+    private final ArrayList<String> unallowedVars = new ArrayList<String>(Arrays.asList("Quit",
+            "Vars",
+            "Clear"));
 
     /**
      * Used to parse the inputted string by the Calculator program
+     * 
      * @param inputString the string used to parse
-     * @param vars the Environment in which the variables exist
+     * @param vars        the Environment in which the variables exist
      * @return a SymbolicExpression to be evaluated
      * @throws IOException by nextToken() if it reads invalid input
      */
@@ -52,21 +53,25 @@ public class CalculatorParser {
 
     /**
      * Checks wether the token read is a command or an assignment
+     * 
      * @return a SymbolicExpression to be evaluated
-     * @throws IOException by nextToken() if it reads invalid input
-     * @throws SyntaxErrorException if the token parsed cannot be turned into a valid expression
+     * @throws IOException          by nextToken() if it reads invalid input
+     * @throws SyntaxErrorException if the token parsed cannot be turned into a
+     *                              valid expression
      */
     private SymbolicExpression statement() throws IOException {
         SymbolicExpression result;
-        this.st.nextToken(); //kollar pÃ¥ nÃ¤sta token som ligger pÃ¥ strÃ¶mmen
+        this.st.nextToken(); // kollar pÃ¥ nÃ¤sta token som ligger pÃ¥ strÃ¶mmen
         if (this.st.ttype == this.st.TT_EOF) {
             throw new SyntaxErrorException("Error: Expected an expression");
         }
 
         if (this.st.ttype == this.st.TT_WORD) { // vilken typ det senaste tecken vi lÃ¤ste in hade.
-            if (this.st.sval.equals("Quit") || this.st.sval.equals("Vars") || this.st.sval.equals("Clear")) { // sval = string Variable
+            if (this.st.sval.equals("Quit") || this.st.sval.equals("Vars") || this.st.sval.equals("Clear")) { // sval =
+                                                                                                              // string
+                                                                                                              // Variable
                 result = command();
-                //System.out.println("xxx"); to check if if was taken
+                // System.out.println("xxx"); to check if if was taken
             } else {
                 result = assignment(); // gÃ¥r vidare med uttrycket.
             }
@@ -84,9 +89,9 @@ public class CalculatorParser {
         return result;
     }
 
-
     /**
      * Checks what kind of command that should be returned
+     * 
      * @return an instance of Quit, Clear or Vars depending on the token parsed
      * @throws IOException by nextToken() if it reads invalid input
      */
@@ -100,14 +105,16 @@ public class CalculatorParser {
         }
     }
 
-
     /**
-     * Checks wether the token read is an assignment between 2 expression and 
+     * Checks wether the token read is an assignment between 2 expression and
      * descend into the right hand side of '='
+     * 
      * @return a SymbolicExpression to be evaluated
-     * @throws IOException by nextToken() if it reads invalid input
-     * @throws SyntaxErrorException if the token parsed cannot be turned into a valid expression,
-     *         the variable on rhs of '=' is a number or invalid variable
+     * @throws IOException          by nextToken() if it reads invalid input
+     * @throws SyntaxErrorException if the token parsed cannot be turned into a
+     *                              valid expression,
+     *                              the variable on rhs of '=' is a number or
+     *                              invalid variable
      */
     private SymbolicExpression assignment() throws IOException {
         SymbolicExpression result = expression();
@@ -117,7 +124,9 @@ public class CalculatorParser {
             if (this.st.ttype == this.st.TT_NUMBER) {
                 throw new SyntaxErrorException("Error: Numbers cannot be used as a variable name");
             } else if (this.st.ttype != this.st.TT_WORD) {
-                throw new SyntaxErrorException("Error: Not a valid assignment of a variable"); //this handles faulty inputs after the equal sign eg. 1 = (x etc
+                throw new SyntaxErrorException("Error: Not a valid assignment of a variable"); // this handles faulty
+                                                                                               // inputs after the equal
+                                                                                               // sign eg. 1 = (x etc
             } else {
                 if (this.st.sval.equals("ans")) {
                     throw new SyntaxErrorException("Error: ans cannot be redefined");
@@ -133,9 +142,12 @@ public class CalculatorParser {
 
     /**
      * Check if valid identifier for variable and return that if so
-     * @return a SymbolicExpression that is either a named constant or a new variable
-     * @throws IOException by nextToken() if it reads invalid input
-     * @throws IllegalExpressionException if you try to redefine a string that isn't allowed
+     * 
+     * @return a SymbolicExpression that is either a named constant or a new
+     *         variable
+     * @throws IOException                by nextToken() if it reads invalid input
+     * @throws IllegalExpressionException if you try to redefine a string that isn't
+     *                                    allowed
      */
     private SymbolicExpression identifier() throws IOException {
         SymbolicExpression result;
@@ -152,10 +164,10 @@ public class CalculatorParser {
         return result;
     }
 
-
     /**
      * Checks wether the token read is an addition or subtraction
      * and then continue on with the right hand side of operator
+     * 
      * @return a SymbolicExpression to be evaluated
      * @throws IOException by nextToken() if it reads invalid input
      */
@@ -180,6 +192,7 @@ public class CalculatorParser {
      * Checks wether the token read is an Multiplication or
      * Division and then continue on with the right hand side of
      * operator
+     * 
      * @return a SymbolicExpression to be evaluated
      * @throws IOException by nextToken() if it reads invalid input
      */
@@ -207,14 +220,27 @@ public class CalculatorParser {
      * operation is an unary operation and then continue on with
      * the right hand side of that operator else if it's a
      * number/identifier
+     * 
      * @return a SymbolicExpression to be evaluated
-     * @throws IOException by nextToken() if it reads invalid input
-     * @throws SyntaxErrorException if the token parsed cannot be turned into a valid expression,
-     *         missing right parantheses
+     * @throws IOException          by nextToken() if it reads invalid input
+     * @throws SyntaxErrorException if the token parsed cannot be turned into a
+     *                              valid expression,
+     *                              missing right parantheses
      */
     private SymbolicExpression primary() throws IOException {
         SymbolicExpression result;
-        if (this.st.ttype == '(') {
+        //System.out.println("Primary token: " + this.st);
+
+        if (this.st.ttype == '{') {
+            this.st.nextToken();
+            result = assignment();
+
+            if (this.st.nextToken() != '}') {
+                throw new SyntaxErrorException("expected '}'");
+            }
+            result = new Scope(result);
+        }
+        else if (this.st.ttype == '(') {
             this.st.nextToken();
             result = assignment();
             /// This captures unbalanced parentheses!
@@ -225,10 +251,10 @@ public class CalculatorParser {
             result = unary();
         } else if (this.st.ttype == this.st.TT_WORD) {
             if (st.sval.equals(SIN) ||
-                st.sval.equals(COS) ||
-                st.sval.equals(EXP) ||
-                st.sval.equals(NEG) ||
-                st.sval.equals(LOG)) {
+                    st.sval.equals(COS) ||
+                    st.sval.equals(EXP) ||
+                    st.sval.equals(NEG) ||
+                    st.sval.equals(LOG)) {
 
                 result = unary();
             } else {
@@ -244,6 +270,7 @@ public class CalculatorParser {
     /**
      * Checks what type of Unary operation the token read is and
      * then continues with the expression that the operator holds
+     * 
      * @return a SymbolicExpression to be evaluated
      * @throws IOException by nextToken() if it reads invalid input
      */
@@ -267,11 +294,14 @@ public class CalculatorParser {
     }
 
     /**
-     * Checks if the token read is a number - should always be a number in this method
+     * Checks if the token read is a number - should always be a number in this
+     * method
+     * 
      * @return a SymbolicExpression to be evaluated
-     * @throws IOException by nextToken() if it reads invalid input
-     * @throws SyntaxErrorException if the token parsed cannot be turned into a valid expression,
-     *         expected a number which is not present
+     * @throws IOException          by nextToken() if it reads invalid input
+     * @throws SyntaxErrorException if the token parsed cannot be turned into a
+     *                              valid expression,
+     *                              expected a number which is not present
      */
     private SymbolicExpression number() throws IOException {
         this.st.nextToken();

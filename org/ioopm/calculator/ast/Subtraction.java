@@ -16,16 +16,7 @@ public class Subtraction extends Binary {
         return 50;
     }
 
-    @Override
-    public SymbolicExpression eval(Environment enviroment) {
-        SymbolicExpression lhs = this.getLhs().eval(enviroment);
-        SymbolicExpression rhs = this.getRhs().eval(enviroment);
-
-        if (getRhs().isConstant()) {
-            return new Constant(lhs.getValue() - rhs.getValue());
-        }
-        return this;
-    }
+    
 
     @Override
     public SymbolicExpression accept(Visitor v) {

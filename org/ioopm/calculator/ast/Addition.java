@@ -17,17 +17,7 @@ public class Addition extends Binary{
     }
 
     
-    @Override 
-    public SymbolicExpression eval(Environment enviroment){
-        SymbolicExpression lhs = this.getLhs().eval(enviroment);
-        SymbolicExpression rhs = this.getRhs().eval(enviroment);
-
-        if(lhs.isConstant() && rhs.isConstant()){
-            return new Constant(rhs.getValue()+lhs.getValue());
-        }
-        return new Addition(lhs, rhs);
-    }
-
+   
     @Override
     public SymbolicExpression accept(Visitor v) {
         return v.visit(this);

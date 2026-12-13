@@ -11,15 +11,7 @@ public class Sin extends Unary {
         return "Sin";
     }
 
-    @Override
-    public SymbolicExpression eval(Environment enviroment) {
-        SymbolicExpression lhs = this.getLhs().eval(enviroment);
-        if (lhs.isConstant()) {
-            return new Constant(Math.sin(lhs.getValue()));
-        } else {
-            return new Sin(lhs);
-        }
-    }
+    
 
     @Override
     public SymbolicExpression accept(Visitor v) {

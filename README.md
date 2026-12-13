@@ -1,4 +1,4 @@
-## inlupp 3 for IOOPM course 
+## inlupp 4 for IOOPM course 
 This is a symbolic calculator created as part of the course Imperativ och objektorienterad programmeringsmetodik (1DL221), HT2026.
 
 
