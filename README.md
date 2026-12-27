@@ -1,38 +1,35 @@
-## inlupp 4 for IOOPM course 
-This is a symbolic calculator created as part of the course Imperativ och objektorienterad programmeringsmetodik (1DL221), HT2026.
+## Inlupp 4 – IOOPM
+This is a symbolic calculator developed as part of the course Imperativ och objektorienterad programmeringsmetodik (1DL221), HT2026, and an extension of Inlupp 3.
+
+# Requirements and running
+Java JDK, GNU Make and JUnit 5 (included in lib/).
+Compile: make all
+Run calculator: make run
+Run tests: make test
+Run unit tests: make unittest
+Run system tests: make systemtest
+Remove compiled files: make clean
 
 
-# The project contains:
+# Design choices and usage
+The calculator uses inheritance and polymorphism, the Visitor pattern with double dispatch, and singleton commands. Exceptions are used to handle invalid expressions and assignments.
+Scopes and conditionals
 
-An ast (abstract syntax tree): Represents symbolic expressions using hierarchy of expressions. 
+Scope: A scope is declared with curly brackets e.g. {3=x} and are nestable so {{1=x}=y}=x is a valid expression.  
 
-A parser: Converts user input into a symbolic expression
+Conditionals: if/else statments are written like e.g. if 3>2 {10} else {100} where only the taken branch is evaluated. 
 
-A runner(Calculator): The main program that puts these two concepts togheter to create a symbolic calculator. 
+Functions: Are defined using the function and end commands, for example:
+function max(x,y)
+if x>y {x} else {y}
+end
+max(3,4) returns 4. 
 
-A testfolder Contains tests for the Ast, parser and our checkers. 
-
-# Requirements 
-
-Java JDK
-GNU make
-
-
-# running 
-
-Run calculator: Make run
-Compile all: Make all
-Run testfile: Make test
-
-# design choices 
-The calculator uses inheritence and polymorphism to represent vaules and evaluate them. Varibles are stored in a hashmap. Commands use singleton pattern. Exceptions handle all invalid inputs and assignments. 
+Functions are able to be called recursivley e.g: 
+function factorial(n)
+  n - 1 = m
+  if n > 1 { factorial(m) * n } else { 1 }
+end
+factorial(3) returns 6
 
 
-For Inlupp4:
-Ett designval vi gjort här är att variabler i funktionens villkor måste vara definierade lokalt, vara parametrar eller vara namngivna konstanter.
-
-What is the syntax for scopes? What is the semantics of scopes? Etc.
-
-# cleaning files
-
-to remove compiled files use make clean 
