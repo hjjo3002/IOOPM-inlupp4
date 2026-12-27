@@ -1,6 +1,7 @@
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.ioopm.calculator.ast.*;
+import org.ioopm.calculator.parser.CalculatorParser;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -418,4 +419,140 @@ public class AstTests {
 
         assertEquals(new Constant(16), evaluator.evaluate(A, env));
     }
+
+    // Conditional tests
+    @Test
+    void testConditionalEvaluation() {
+        Environment env = new Environment();
+        EvaluationVisitor evaluator = new EvaluationVisitor();
+
+        Variable x = new Variable("x");
+        Variable y = new Variable("y");
+
+        env.put(x, new Constant(3));
+        env.put(y, new Constant(4));
+
+        Scope ifBranch = new Scope(new Constant(42));
+        Scope elseBranch = new Scope(new Constant(10));
+
+        String[] operators = { "<", ">", "<=", ">=", "==" };
+        double[] expected = { 42, 10, 42, 10, 10 };
+
+        for (int i = 0; i < operators.length; i++) {
+            Conditional c = new Conditional(
+                    x, y, operators[i], ifBranch, elseBranch);
+
+            assertEquals(new Constant(expected[i]),
+                    evaluator.evaluate(c, env),
+                    "Failed operator: " + operators[i]);
+        }
+
+        env.put(y, new Constant(3));
+
+        Conditional c = new Conditional(
+                x, y, "==", ifBranch, elseBranch);
+
+        assertEquals(new Constant(42), evaluator.evaluate(c, env));
+    }
+
+    @Test
+    void testConditionalException() {
+        Environment env = new Environment();
+        EvaluationVisitor evaluator = new EvaluationVisitor();
+
+        Conditional c = new Conditional(
+                new Variable("x"),
+                new Constant(4),
+                "<",
+                new Scope(new Constant(42)),
+                new Scope(new Constant(10)));
+
+        assertThrows(IllegalConditionException.class,
+                () -> evaluator.evaluate(c, env));
+    }
+
+    @Test
+    public void testFunction() throws Exception {
+        Environment env = new Environment();
+        CalculatorParser parser = new CalculatorParser();
+        EvaluationVisitor evaluator = new EvaluationVisitor();
+
+        FunctionDeclaration function = (FunctionDeclaration) parser.parse("function sum(x,y)", env);
+
+        function.getSequence().addToSequence(parser.parse("x + y = z", env));
+
+        function.getSequence().addToSequence(parser.parse("z * 2", env));
+
+        env.addFunction(function);
+
+        SymbolicExpression functionCall = parser.parse("sum(3,4)", env);
+
+        SymbolicExpression result = evaluator.evaluate(functionCall, env);
+
+        assertEquals(new Constant(14), result);
+
+        assertFalse(env.containsKey(new Variable("x")));
+        assertFalse(env.containsKey(new Variable("y")));
+        assertFalse(env.containsKey(new Variable("z")));
+    }
+
+    @Test
+    void testScopeEvaluation() throws Exception {
+        Environment env = new Environment();
+        CalculatorParser parser = new CalculatorParser();
+        EvaluationVisitor evaluator = new EvaluationVisitor();
+
+        assertEquals(new Constant(5), evaluator.evaluate(parser.parse("{2 + 3}", env), env));
+
+        assertEquals(new Constant(2), evaluator.evaluate(parser.parse("{1 = x} + {1 = x}", env), env));
+
+        assertEquals(new Addition(new Constant(1), new Variable("x")),
+                evaluator.evaluate(parser.parse("{1 = x} + {x}", env), env));
+
+        assertEquals(new Constant(1), evaluator.evaluate(parser.parse("{{1 = x} = x}", env), env));
+
+        assertEquals(new Constant(3), evaluator.evaluate(parser.parse("{(2 = x) + {1 = x}}", env), env));
+
+        assertEquals(new Constant(10), evaluator.evaluate(parser.parse(
+                "(1 = x) + {(2 + x = x) + {3 + x = x}}", env), env));
+    }
+
+    @Test
+    void testScopeGlobal() throws Exception {
+        Environment env = new Environment();
+        CalculatorParser parser = new CalculatorParser();
+        EvaluationVisitor evaluator = new EvaluationVisitor();
+
+        evaluator.evaluate(parser.parse("{{1 = x} = x} = y", env), env);
+
+        assertEquals(new Variable("x"), evaluator.evaluate(parser.parse("x", env), env));
+
+        assertEquals(new Constant(1), evaluator.evaluate(parser.parse("y", env), env));
+
+        assertFalse(env.containsKey(new Variable("x")));
+    }
+
+    @Test
+    void testConditionalBranchEvaluation() throws Exception {
+        Environment env = new Environment();
+        CalculatorParser parser = new CalculatorParser();
+        EvaluationVisitor evaluator = new EvaluationVisitor();
+
+        assertEquals(new Constant(5),evaluator.evaluate(parser.parse("if 3 > 1 {5} else {1 / 0}", env), env));
+
+        assertEquals(new Constant(5),evaluator.evaluate(parser.parse("if 1 > 3 {1 / 0} else {5}", env), env));
+    }
+
+    @Test
+    void testUndefinedConditional() throws Exception {
+        Environment env = new Environment();
+        CalculatorParser parser = new CalculatorParser();
+        EvaluationVisitor evaluator = new EvaluationVisitor();
+
+        SymbolicExpression expression = parser.parse("if x > 3 {1} else {0}", env);
+
+        assertThrows(IllegalConditionException.class,
+                () -> evaluator.evaluate(expression, env));
+    }
+
 }

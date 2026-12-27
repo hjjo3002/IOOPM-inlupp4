@@ -27,8 +27,8 @@ public class EnvironmentStack extends Environment {
 
     @Override
     public SymbolicExpression put(Variable variable, SymbolicExpression value) {
-        //System.out.println("Stack size: " + deque.size());
-        //System.out.println("Assigning: " + variable + " = " + value);
+        // System.out.println("Stack size: " + deque.size());
+        // System.out.println("value: " + variable + " = " + value);
 
         return deque.peek().put(variable, value);
     }
@@ -52,5 +52,15 @@ public class EnvironmentStack extends Environment {
             }
         }
         return false;
+    }
+
+    @Override
+    public FunctionDeclaration getFunction(String name) {
+        return deque.getLast().getFunction(name);
+    }
+
+    @Override
+    public void addFunction(FunctionDeclaration function) {
+        deque.getLast().addFunction(function);
     }
 }

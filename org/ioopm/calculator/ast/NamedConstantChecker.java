@@ -94,10 +94,54 @@ public class NamedConstantChecker implements Visitor {
         a.accept(this);
         return null; // We never read the result, so we can return whatever
     }
+
+    public SymbolicExpression visit(End a) {
+        a.accept(this);
+        return null; // We never read the result, so we can return whatever
+    }
+
     public SymbolicExpression visit(Scope a) {
-        //a.accept(this);
+        // a.accept(this);
         a.getExpression().accept(this);
         return null; // We never read the result, so we can return whatever
+    }
+
+    public SymbolicExpression visit(Conditional a) {
+        a.getLhs().accept(this);
+        a.getRhs().accept(this);
+        return null;
+    }
+
+    @Override
+    public SymbolicExpression visit(Sequence n) {
+        for (SymbolicExpression expression : n.getExpressions()) {
+            expression.accept(this);
+        }
+
+        return null;
+    }
+
+    @Override
+    public SymbolicExpression visit(FunctionDeclaration n) {
+
+        for (Variable parameter : n.getParameters()) {
+            if (Constants.namedConstants.containsKey(parameter.getName())) {
+                throw new RuntimeException("Cannot use named constant as parameter");
+            }
+        }
+
+        n.getSequence().accept(this);
+
+        return null;
+    }
+
+    @Override
+    public SymbolicExpression visit(FunctionCall n) {
+        for (SymbolicExpression argument : n.getArguments()) {
+            argument.accept(this);
+        }
+
+        return null;
     }
 
 }

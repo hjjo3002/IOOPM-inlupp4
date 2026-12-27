@@ -17,5 +17,9 @@ public interface Visitor {
     public SymbolicExpression visit(Variable n);
     public SymbolicExpression visit(Vars n);
     public SymbolicExpression visit(Scope n);
-
+    public SymbolicExpression visit(Conditional n);
+    public SymbolicExpression visit(End n);
+    public SymbolicExpression visit(Sequence n);
+    public SymbolicExpression visit(FunctionDeclaration n);
+    public SymbolicExpression visit(FunctionCall n);
 }

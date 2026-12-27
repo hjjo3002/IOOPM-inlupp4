@@ -10,7 +10,7 @@ A parser: Converts user input into a symbolic expression
 
 A runner(Calculator): The main program that puts these two concepts togheter to create a symbolic calculator. 
 
-A testfile Contains tests for printing, equality and evalutaiton of expressions. 
+A testfolder Contains tests for the Ast, parser and our checkers. 
 
 # Requirements 
 
@@ -26,6 +26,12 @@ Run testfile: Make test
 
 # design choices 
 The calculator uses inheritence and polymorphism to represent vaules and evaluate them. Varibles are stored in a hashmap. Commands use singleton pattern. Exceptions handle all invalid inputs and assignments. 
+
+
+For Inlupp4:
+Ett designval vi gjort här är att variabler i funktionens villkor måste vara definierade lokalt, vara parametrar eller vara namngivna konstanter.
+
+What is the syntax for scopes? What is the semantics of scopes? Etc.
 
 # cleaning files
 

@@ -1,10 +1,12 @@
 package org.ioopm.calculator.ast;
+import java.util.*;
+
 
 public class EvaluationVisitor implements Visitor {
     private EnvironmentStack env = null;
 
     public SymbolicExpression evaluate(SymbolicExpression topLevel, Environment env) {
-        this.env = new EnvironmentStack(env);   
+        this.env = new EnvironmentStack(env);
         return topLevel.accept(this);
     }
 
@@ -95,10 +97,10 @@ public class EvaluationVisitor implements Visitor {
             return resRym;
         }
 
-            if (env.containsKey(n)) {
-                SymbolicExpression value = env.get(n);
-                return value;
-            }
+        if (env.containsKey(n)) {
+            SymbolicExpression value = env.get(n);
+            return value;
+        }
         return n;
     }
 
@@ -167,14 +169,121 @@ public class EvaluationVisitor implements Visitor {
         throw new RuntimeException("Cant evaluate a command");
     }
 
-    public SymbolicExpression visit(Scope n){
+    public SymbolicExpression visit(End n) {
+        throw new RuntimeException("Cant evaluate a command");
+    }
+
+    public SymbolicExpression visit(Scope n) {
         env.pushEnvironment();
 
-        try{
+        try {
             return n.getExpression().accept(this);
         } finally {
             env.popEnvironment();
         }
 
+    }
+
+    public SymbolicExpression visit(Conditional n) {
+        SymbolicExpression rhs = n.getRhs().accept(this);
+        SymbolicExpression lhs = n.getLhs().accept(this);
+
+        if (!lhs.isConstant() || !rhs.isConstant()) {
+            // kasta exception
+            throw new IllegalConditionException("Both sides must be constants");
+        }
+
+        String operator = n.getOperator();
+
+        if (operator.equals("==")) {
+            if (lhs.getValue() == rhs.getValue()) {
+                return n.getIf().accept(this);
+            } else {
+                return n.getElse().accept(this);
+            }
+        }
+        if (operator.equals("<=")) {
+            if (lhs.getValue() <= rhs.getValue()) {
+                return n.getIf().accept(this);
+            } else {
+                return n.getElse().accept(this);
+            }
+
+        }
+        if (operator.equals("<")) {
+            if (lhs.getValue() < rhs.getValue()) {
+                return n.getIf().accept(this);
+            } else {
+                return n.getElse().accept(this);
+            }
+
+        }
+        if (operator.equals(">=")) {
+            if (lhs.getValue() >= rhs.getValue()) {
+                return n.getIf().accept(this);
+            } else {
+                return n.getElse().accept(this);
+            }
+
+        }
+        if (operator.equals(">")) {
+            if (lhs.getValue() > rhs.getValue()) {
+                return n.getIf().accept(this);
+            } else {
+                return n.getElse().accept(this);
+            }
+
+        } else {
+        } // ?
+
+        throw new IllegalConditionException("Unknown operator: " + operator);
+    }
+
+    public SymbolicExpression visit(Sequence n) {
+        SymbolicExpression result = null;
+
+        for (SymbolicExpression expression : n.getExpressions()) {
+            result = expression.accept(this);
+        }
+
+        return result;
+    }
+
+    public SymbolicExpression visit(FunctionDeclaration n) {
+        return n;
+    }
+
+    @Override
+    public SymbolicExpression visit(FunctionCall n) {
+
+        FunctionDeclaration function = env.getFunction(n.getName());
+
+        if (function == null) {
+            throw new RuntimeException("Unknown function");
+        }
+
+        if (n.getArguments().size() != function.getParameters().size()) {
+            throw new RuntimeException("Incorrect number of arguments");
+        }
+
+        ArrayList<SymbolicExpression> values = new ArrayList<>();
+
+        for (SymbolicExpression argument : n.getArguments()) {
+            values.add(argument.accept(this));
+        }
+
+        env.pushEnvironment();
+
+        try {
+            for (int i = 0; i < values.size(); i++) {
+                Variable parameter = function.getParameters().get(i);
+                env.put(parameter, values.get(i));
+            }
+
+            return function.getSequence().accept(this);
+
+        } finally {
+            env.popEnvironment();
+        }
     }
 }

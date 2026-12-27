@@ -31,7 +31,7 @@ public class CalculatorParser {
     // or 10 + x = L is not allowed
     private final ArrayList<String> unallowedVars = new ArrayList<String>(Arrays.asList("Quit",
             "Vars",
-            "Clear"));
+            "Clear", "Cos", "Sin", "Log", "if", "else"));
 
     /**
      * Used to parse the inputted string by the Calculator program
@@ -61,31 +61,40 @@ public class CalculatorParser {
      */
     private SymbolicExpression statement() throws IOException {
         SymbolicExpression result;
-        this.st.nextToken(); // kollar pÃ¥ nÃ¤sta token som ligger pÃ¥ strÃ¶mmen
-        if (this.st.ttype == this.st.TT_EOF) {
-            throw new SyntaxErrorException("Error: Expected an expression");
+        this.st.nextToken();
+
+        if (this.st.ttype == StreamTokenizer.TT_EOF) {
+            throw new SyntaxErrorException("Expected an expression");
         }
 
-        if (this.st.ttype == this.st.TT_WORD) { // vilken typ det senaste tecken vi lÃ¤ste in hade.
-            if (this.st.sval.equals("Quit") || this.st.sval.equals("Vars") || this.st.sval.equals("Clear")) { // sval =
-                                                                                                              // string
-                                                                                                              // Variable
+        if (this.st.ttype == StreamTokenizer.TT_WORD) {
+
+            if (this.st.sval.equals("Quit") ||
+                    this.st.sval.equals("Vars") ||
+                    this.st.sval.equals("Clear")) {
+
                 result = command();
-                // System.out.println("xxx"); to check if if was taken
+
+            } else if (this.st.sval.equals("function")) {
+
+                result = functionParse();
+
+            } else if (this.st.sval.equals("end")) {
+
+                result = End.instance();
+
             } else {
-                result = assignment(); // gÃ¥r vidare med uttrycket.
+                result = assignment();
             }
+
         } else {
-            result = assignment(); // om inte == word, gÃ¥ till assignment Ã¤ndÃ¥ (kan vara tt_number)
+            result = assignment();
         }
 
-        if (this.st.nextToken() != this.st.TT_EOF) { // token should be an end of stream token if we are done
-            if (this.st.ttype == this.st.TT_WORD) {
-                throw new SyntaxErrorException("Error: Unexpected '" + this.st.sval + "'");
-            } else {
-                throw new SyntaxErrorException("Error: Unexpected '" + String.valueOf((char) this.st.ttype) + "'");
-            }
+        if (this.st.nextToken() != StreamTokenizer.TT_EOF) {
+            throw new SyntaxErrorException("Unexpected token");
         }
+
         return result;
     }
 
@@ -229,7 +238,6 @@ public class CalculatorParser {
      */
     private SymbolicExpression primary() throws IOException {
         SymbolicExpression result;
-        //System.out.println("Primary token: " + this.st);
 
         if (this.st.ttype == '{') {
             this.st.nextToken();
@@ -238,18 +246,25 @@ public class CalculatorParser {
             if (this.st.nextToken() != '}') {
                 throw new SyntaxErrorException("expected '}'");
             }
+
             result = new Scope(result);
-        }
-        else if (this.st.ttype == '(') {
+
+        } else if (this.st.ttype == '(') {
             this.st.nextToken();
             result = assignment();
-            /// This captures unbalanced parentheses!
+
             if (this.st.nextToken() != ')') {
                 throw new SyntaxErrorException("expected ')'");
             }
+
+        } else if ("if".equals(this.st.sval)) {
+            result = conditional();
+
         } else if (this.st.ttype == NEGATION) {
             result = unary();
-        } else if (this.st.ttype == this.st.TT_WORD) {
+
+        } else if (this.st.ttype == StreamTokenizer.TT_WORD) {
+
             if (st.sval.equals(SIN) ||
                     st.sval.equals(COS) ||
                     st.sval.equals(EXP) ||
@@ -257,13 +272,23 @@ public class CalculatorParser {
                     st.sval.equals(LOG)) {
 
                 result = unary();
+
             } else {
+                String name = this.st.sval;
                 result = identifier();
+
+                if (this.st.nextToken() == '(') {
+                    result = functionCall(name);
+                } else {
+                    this.st.pushBack();
+                }
             }
+
         } else {
             this.st.pushBack();
             result = number();
         }
+
         return result;
     }
 
@@ -310,5 +335,172 @@ public class CalculatorParser {
         } else {
             throw new SyntaxErrorException("Error: Expected number");
         }
+    }
+
+    private SymbolicExpression conditional() throws IOException {
+        // Läs lhs
+        this.st.nextToken();
+        SymbolicExpression lhs;
+
+        if (this.st.ttype == StreamTokenizer.TT_WORD) {
+            lhs = identifier();
+        } else if (this.st.ttype == StreamTokenizer.TT_NUMBER) {
+            lhs = new Constant(this.st.nval);
+        } else {
+            throw new SyntaxErrorException("Expected identifer or number");
+        }
+
+        // SymbolicExpression lhs = new Variable(this.st.sval);
+
+        // Läs operatorn
+        this.st.nextToken();
+        String operator;
+
+        if (this.st.ttype == '<') {
+            if (this.st.nextToken() == '=') {
+                operator = "<=";
+            } else {
+                this.st.pushBack();
+                operator = "<";
+            }
+
+        } else if (this.st.ttype == '>') {
+            if (this.st.nextToken() == '=') {
+                operator = ">=";
+            } else {
+                this.st.pushBack();
+                operator = ">";
+            }
+
+        } else if (this.st.ttype == '=') {
+            if (this.st.nextToken() != '=') {
+                throw new SyntaxErrorException("Expected '=='");
+            }
+
+            operator = "==";
+
+        } else {
+            throw new SyntaxErrorException("Invalid operator");
+        }
+
+        // Läs rhs
+        this.st.nextToken();
+        // System.out.println("Current token: " + this.st);
+
+        SymbolicExpression rhs;
+
+        if (this.st.ttype == StreamTokenizer.TT_WORD) {
+            rhs = identifier();
+        } else if (this.st.ttype == StreamTokenizer.TT_NUMBER) {
+            rhs = new Constant(this.st.nval);
+        } else {
+            throw new SyntaxErrorException("Expected identifer or number");
+        }
+        // Parsa if-scopet
+        if (this.st.nextToken() != '{') {
+            throw new SyntaxErrorException("Expected '{'");
+        }
+
+        Scope ifBranch = (Scope) primary();
+
+        // Kontrollera else
+        if (this.st.nextToken() != StreamTokenizer.TT_WORD
+                || !"else".equals(this.st.sval)) {
+            throw new SyntaxErrorException("Expected 'else'");
+        }
+
+        // Parsa else-scopet
+        if (this.st.nextToken() != '{') {
+            throw new SyntaxErrorException("Expected '{'");
+        }
+
+        Scope elseBranch = (Scope) primary();
+
+        return new Conditional(lhs, rhs, operator, ifBranch, elseBranch);
+    }
+
+    private SymbolicExpression functionParse() throws IOException {
+        this.st.nextToken();
+
+        if (this.st.ttype != StreamTokenizer.TT_WORD) {
+            throw new SyntaxErrorException("Incorrect function name");
+        }
+
+        String functionName = this.st.sval;
+
+        if (this.st.nextToken() != '(') {
+            throw new SyntaxErrorException("Expected '(' after function name");
+        }
+
+        ArrayList<Variable> parameter = new ArrayList<>();
+
+        this.st.nextToken();
+
+        while (this.st.ttype != ')') {
+
+            if (this.st.ttype != StreamTokenizer.TT_WORD) {
+                throw new SyntaxErrorException("Expected variable");
+            }
+
+            parameter.add(new Variable(this.st.sval));
+
+            this.st.nextToken();
+
+            if (this.st.ttype == ')') {
+                break;
+            }
+
+            if (this.st.ttype != ',') {
+                throw new SyntaxErrorException("Need ',' after variable");
+            }
+
+            this.st.nextToken();
+
+            if (this.st.ttype == ')') {
+                throw new SyntaxErrorException("Need variable after ','");
+            }
+        }
+
+        return new FunctionDeclaration(functionName, parameter);
+    }
+
+    private SymbolicExpression functionCall(String name) throws IOException {
+
+        ArrayList<SymbolicExpression> arguments = new ArrayList<>();
+
+        this.st.nextToken();
+
+        while (this.st.ttype != ')') {
+
+            if (this.st.ttype == StreamTokenizer.TT_NUMBER) {
+                arguments.add(new Constant(this.st.nval));
+            }
+
+            else if (this.st.ttype == StreamTokenizer.TT_WORD) {
+                arguments.add(new Variable(this.st.sval));
+            }
+
+            else {
+                throw new SyntaxErrorException("Expected argument");
+            }
+
+            this.st.nextToken();
+
+            if (this.st.ttype == ')') {
+                break;
+            }
+
+            if (this.st.ttype != ',') {
+                throw new SyntaxErrorException("Expected ',' after argument");
+            }
+
+            this.st.nextToken();
+
+            if (this.st.ttype == ')') {
+                throw new SyntaxErrorException("Expected argument after ','");
+            }
+        }
+
+        return new FunctionCall(name, arguments);
     }
 }

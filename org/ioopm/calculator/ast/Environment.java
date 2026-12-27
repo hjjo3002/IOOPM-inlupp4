@@ -1,9 +1,9 @@
 package org.ioopm.calculator.ast;
 
-import java.util.HashMap;
-import java.util.TreeSet;
+import java.util.*;
 
 public class Environment extends HashMap<Variable, SymbolicExpression> {
+    private Map<String,FunctionDeclaration> functions = new HashMap<>();
 
     public String toString() {
 
@@ -17,5 +17,12 @@ public class Environment extends HashMap<Variable, SymbolicExpression> {
             sb.append(", ");
         }
         return sb.toString();
+    }
+
+    public void addFunction(FunctionDeclaration function){
+        functions.put(function.getName(), function);
+    }
+    public FunctionDeclaration getFunction(String name){
+        return functions.get(name);
     }
 }

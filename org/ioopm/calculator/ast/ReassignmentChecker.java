@@ -106,9 +106,37 @@ public class ReassignmentChecker implements Visitor {
         return null; // We never read the result, so we can return whatever
     }
 
+    public SymbolicExpression visit(End a) {
+        a.accept(this);
+        return null; // We never read the result, so we can return whatever
+    }
+
     public SymbolicExpression visit(Scope a) {
         // a.accept(this);
         return null; // We never read the result, so we can return whatever
+    }
+
+    public SymbolicExpression visit(Conditional a) {
+        a.getLhs().accept(this);
+        a.getRhs().accept(this);
+        return null;
+    }
+
+    public SymbolicExpression visit(Sequence a) {
+        return null; // We never read the result, so we can return whatever
+    }
+
+    public SymbolicExpression visit(FunctionDeclaration a) {
+        return null; // We never read the result, so we can return whatever
+    }
+
+    @Override
+    public SymbolicExpression visit(FunctionCall n) {
+        for (SymbolicExpression argument : n.getArguments()) {
+            argument.accept(this);
+        }
+
+        return null;
     }
 
 }

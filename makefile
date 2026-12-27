@@ -3,8 +3,6 @@ JUNIT = lib/junit-platform-console-standalone-1.8.1.jar
 all: 
 	javac -d classes $$(find org -name "*.java")
 
-test: all 
-	java -cp classes  
 
 clean: 
 	rm -rf classes
@@ -17,8 +15,8 @@ systemtest: all
 	java -cp classes org.ioopm.calculator.Calculator.Calculator < systemtests/Input.txt > systemtests/Output.txt 2>&1
 	diff -u systemtests/Expected.txt systemtests/Output.txt
 
-unittest: all
-	javac -cp classes:$(JUNIT) -d classes AstTests.java ParserTests.java
-	java -jar $(JUNIT) --class-path classes --select-class AstTests --select-class ParserTests
+test: all
+	javac -cp classes:$(JUNIT) -d classes tests/*Tests.java
+	java -jar $(JUNIT) --class-path classes --scan-class-path
 
 .PHONY: all clean test run systemtest
